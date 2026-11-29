@@ -227,6 +227,7 @@
     import { getRenderPixelRatio } from './src/render-config.js';
     import { removeAndDisposeObject } from './src/three-resource-cleanup.js';
     import { createTrackPattern } from './src/track-pattern.js';
+    import { loadHeroModel, fitHeroModel, createHeroRig, updateHeroRig } from './src/hero-model.js';
 
     // ---------------- PROCEDURAL TEXTURES ----------------
     function createWoodTexture(baseHex, grainHex, plankLines = true) {
@@ -437,6 +438,25 @@
     playerGroup.add(pRightLeg.root);
 
     scene.add(playerGroup);
+
+    // Prefer the bundled black-suit adventurer; keep the existing articulated
+    // procedural character visible until the local GLB has loaded successfully.
+    const proceduralHeroParts = [pHips, pTorso, pLeftLeg.root, pRightLeg.root];
+    let importedHeroRig = null;
+    loadHeroModel().then((gltf) => {
+      const model = fitHeroModel(gltf.scene, 2.02);
+      model.traverse((node) => {
+        if (node.isMesh) {
+          node.castShadow = true;
+          node.receiveShadow = true;
+        }
+      });
+      playerGroup.add(model);
+      importedHeroRig = createHeroRig(model);
+      proceduralHeroParts.forEach((part) => { part.visible = false; });
+    }).catch((error) => {
+      console.warn('Black-suit hero model unavailable; keeping the procedural runner.', error);
+    });
 
     // ---------------- DEMON MONKEY MONSTER ----------------
     const monsterGroup = new THREE.Group();
@@ -941,6 +961,14 @@
       pLeftArm.joint.rotation.x = -0.6 - Math.max(0, Math.sin(runCycle) * 0.4);
       pRightArm.root.rotation.x = Math.sin(runCycle) * 0.7;
       pRightArm.joint.rotation.x = -0.6 - Math.max(0, -Math.sin(runCycle) * 0.4);
+
+      if (importedHeroRig) {
+        updateHeroRig(importedHeroRig, {
+          state: isSliding ? 'slide' : !isGrounded ? 'jump' : 'run',
+          phase: runCycle,
+          speed: speed / 15.5
+        });
+      }
 
       mLegL.root.rotation.x = Math.sin(runCycle * 0.85) * 0.7;
       mLegR.root.rotation.x = -Math.sin(runCycle * 0.85) * 0.7;
