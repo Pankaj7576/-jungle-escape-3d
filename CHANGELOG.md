@@ -2,7 +2,7 @@
 - Integrated the existing locally bundled black-suit GLB into the active root `index.html` Android game; the previous articulated procedural runner remains visible as a safe fallback if model loading fails.
 - Added lightweight pivot-based procedural arm and leg motion for the GLB, which contains no embedded animation clips; jump and slide poses are supported without changing movement or collision logic.
 - Added unit tests for model sizing/grounding, pivot world-position preservation and safe missing-limb handling.
-- Verification: Android build pending for this commit; real-device visual and touch QA remains required.
+- Verification: GitHub Actions run 46239593137 passed syntax checks, all regression tests, Vite production build, Capacitor sync, portrait manifest configuration and Gradle `assembleDebug`. The downloaded APK archive and APK ZIP integrity passed inspection; the bundled GLB is present. Real-device visual/touch QA remains required.
 
 ## 1.014
 - Added a two-segment bridge recovery buffer after every generated gap, preventing random back-to-back gap sections that demand consecutive jumps.
