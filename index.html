@@ -228,6 +228,7 @@
     import { removeAndDisposeObject } from './src/three-resource-cleanup.js';
     import { createTrackPattern } from './src/track-pattern.js';
     import { loadHeroModel, fitHeroModel, createHeroRig, updateHeroRig } from './src/hero-model.js';
+    import { createStoneBridgeSegment, createStoneBridgeJunction } from './src/bridge-visuals.js';
 
     // ---------------- PROCEDURAL TEXTURES ----------------
     function createWoodTexture(baseHex, grainHex, plankLines = true) {
@@ -259,6 +260,57 @@
           ctx.stroke();
         }
       }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // A reusable, tile-based stone surface with restrained wear and moss-darkened grout.
+    function createStoneTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#777a73';
+      ctx.fillRect(0, 0, 512, 512);
+
+      let seed = 0x51a7;
+      const random = () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+
+      for (let i = 0; i < 3200; i++) {
+        const shade = Math.floor(82 + random() * 62);
+        ctx.fillStyle = `rgba(${shade}, ${shade + 2}, ${shade - 4}, ${0.04 + random() * 0.09})`;
+        const size = 1 + random() * 3;
+        ctx.fillRect(random() * 512, random() * 512, size, size);
+      }
+
+      // Offset block courses and dark mortar joints make the deck read as stone slabs.
+      for (let y = 0, row = 0; y <= 512; y += 64, row++) {
+        ctx.fillStyle = 'rgba(30, 35, 31, 0.38)';
+        ctx.fillRect(0, y, 512, 3);
+        const offset = row % 2 ? 64 : 0;
+        for (let x = -offset; x <= 512; x += 128) {
+          ctx.fillRect(x, y + 3, 3, 61);
+        }
+      }
+
+      // Fine chips and short hairline cracks; kept low-contrast for mobile readability.
+      for (let i = 0; i < 90; i++) {
+        const x = random() * 512;
+        const y = random() * 512;
+        ctx.strokeStyle = 'rgba(32, 36, 32, 0.20)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + 3 + random() * 12, y + (random() - 0.5) * 5);
+        ctx.stroke();
+      }
+
       const tex = new THREE.CanvasTexture(c);
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
@@ -508,13 +560,17 @@
     const SEG_LEN = 6.0;
     const BRIDGE_W = 7.6;
 
-    const plankTex = createWoodTexture('#664122', '#381e0b', true);
+    const stoneTex = createStoneTexture();
+    const stoneDeckMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0xb8b8ad, roughness: 0.96 });
+    const stoneTrimMat = new THREE.MeshStandardMaterial({ color: 0x777b72, roughness: 0.95 });
+    const stoneCapMat = new THREE.MeshStandardMaterial({ color: 0x999b90, roughness: 0.92 });
+    const stoneJointMat = new THREE.MeshStandardMaterial({ color: 0x424a43, roughness: 1 });
+    const stoneMossMat = new THREE.MeshStandardMaterial({ color: 0x405b42, roughness: 1 });
     const beamTex = createWoodTexture('#432610', '#211004', false);
-    const plankMat = new THREE.MeshStandardMaterial({ map: plankTex, roughness: 0.88 });
-    const beamMat = new THREE.MeshStandardMaterial({ map: beamTex, roughness: 0.92 });
-    const ropeMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.8 });
     const trunkMat = new THREE.MeshStandardMaterial({ map: beamTex, roughness: 0.95 });
     const leafMat = new THREE.MeshStandardMaterial({ color: 0x156534, roughness: 0.82 });
+    const canyonRockMat = new THREE.MeshStandardMaterial({ color: 0x46514b, roughness: 1 });
+    const canyonRidgeMat = new THREE.MeshStandardMaterial({ color: 0x56615a, roughness: 1 });
     const coinMat = new THREE.MeshStandardMaterial({
       color: 0xfacc15,
       emissive: 0x854d0e,
@@ -525,59 +581,70 @@
     const turnMarkerMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0x854d0e, roughness: 0.4 });
 
     function makeStraightSegment(isGap) {
-      const g = new THREE.Group();
-
-      // Side rails & suspension posts so edges stay solid
-      [-BRIDGE_W * 0.5, BRIDGE_W * 0.5].forEach((bx) => {
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.55, SEG_LEN), beamMat);
-        rail.position.set(bx, 0.22, 0);
-        rail.castShadow = true;
-        g.add(rail);
-
-        const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, SEG_LEN + 0.04, 8), ropeMat);
-        rope.rotation.x = Math.PI / 2;
-        rope.position.set(bx, 0.95, 0);
-        g.add(rope);
+      return createStoneBridgeSegment({
+        isGap,
+        bridgeWidth: BRIDGE_W,
+        segmentLength: SEG_LEN,
+        materials: {
+          deck: stoneDeckMat,
+          trim: stoneTrimMat,
+          cap: stoneCapMat,
+          joint: stoneJointMat,
+          moss: stoneMossMat
+        }
       });
-
-      if (!isGap) {
-        const deck = new THREE.Mesh(new THREE.BoxGeometry(BRIDGE_W - 0.2, 0.32, SEG_LEN), plankMat);
-        deck.position.set(0, -0.16, 0);
-        deck.receiveShadow = true;
-        g.add(deck);
-      }
-
-      return g;
     }
 
-    // Wide square junction platform so incoming and outgoing bridges meet cleanly with zero gap
+    // Wide carved-stone platform so the incoming and outgoing bridge modules meet cleanly.
     function makeTurnJunction(dir) {
-      const jSize = BRIDGE_W + 1.4;
-      const g = new THREE.Group();
-
-      const platform = new THREE.Mesh(new THREE.BoxGeometry(jSize, 0.36, jSize), plankMat);
-      platform.position.set(0, -0.18, 0);
-      platform.receiveShadow = true;
-      g.add(platform);
-
-      // Corner stone/wood pillars at the 4 corners of the junction
-      const half = jSize * 0.5 - 0.2;
-      [[-half, -half], [half, -half], [-half, half], [half, half]].forEach(([px, pz]) => {
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 1.3, 10), beamMat);
-        post.position.set(px, 0.55, pz);
-        post.castShadow = true;
-        g.add(post);
+      return createStoneBridgeJunction({
+        dir,
+        bridgeWidth: BRIDGE_W,
+        materials: {
+          deck: stoneDeckMat,
+          trim: stoneTrimMat,
+          cap: stoneCapMat,
+          joint: stoneJointMat,
+          marker: turnMarkerMat
+        }
       });
+    }
 
-      // Turn direction indicator strip on the platform
-      const marker = new THREE.Mesh(
-        new THREE.BoxGeometry(dir === 'left' ? 4.2 : 4.2, 0.06, 0.7),
-        turnMarkerMat
-      );
-      marker.position.set(dir === 'left' ? -1.4 : 1.4, 0.03, 0);
-      g.add(marker);
+    // Layered low-poly cliff faces sit below and beyond the guardrails, not on the running deck.
+    function createCanyonBackdrop() {
+      const canyon = new THREE.Group();
+      const cliffGeometry = new THREE.DodecahedronGeometry(1, 1);
+      const ridgeGeometry = new THREE.ConeGeometry(1, 1, 7);
 
-      return g;
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 4; i++) {
+          const cliff = new THREE.Mesh(cliffGeometry, canyonRockMat);
+          cliff.position.set(
+            side * (15 + Math.random() * 3),
+            -9 - Math.random() * 4,
+            12 - i * 58
+          );
+          cliff.scale.set(8 + Math.random() * 3, 13 + Math.random() * 5, 38 + Math.random() * 8);
+          cliff.rotation.y = (Math.random() - 0.5) * 0.18;
+          cliff.castShadow = false;
+          cliff.receiveShadow = false;
+          canyon.add(cliff);
+
+          const ridge = new THREE.Mesh(ridgeGeometry, canyonRidgeMat);
+          ridge.position.set(
+            side * (23 + Math.random() * 4),
+            -3 - Math.random() * 3,
+            4 - i * 58
+          );
+          ridge.scale.set(10 + Math.random() * 4, 22 + Math.random() * 8, 15 + Math.random() * 5);
+          ridge.rotation.z = side * (Math.random() * 0.12);
+          ridge.castShadow = false;
+          ridge.receiveShadow = false;
+          canyon.add(ridge);
+        }
+      }
+
+      worldGroup.add(canyon);
     }
 
     function createJungleTree(xPos, zPos) {
@@ -695,6 +762,7 @@
 
       worldGroup.position.set(0, 0, 0);
       worldGroup.rotation.set(0, 0, 0);
+      createCanyonBackdrop();
 
       cursorX = 0;
       cursorZ = 12;
