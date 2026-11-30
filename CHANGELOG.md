@@ -2,7 +2,7 @@
 - Replaced the active Android runner's wood-plank deck and suspension ropes with a textured ancient-stone deck, carved parapets, instanced guard posts, inset details and stone turn platforms.
 - Added layered low-poly canyon cliff faces beyond the guardrails; the existing jungle trees, gap schedule, turn routing, coins, obstacles, lane movement, jump/slide controls and guardian chase remain in place.
 - Added focused tests for solid bridge sections, open gaps with retained side rails, and left/right junction markers.
-- Verification: pending the GitHub Actions syntax, regression, Vite and Android debug build for this commit; real-device visual/performance QA remains required.
+- Verification: GitHub Actions run 46375342220 passed JavaScript syntax checks, all 23 regression tests, Vite production build, Capacitor sync, portrait manifest configuration and Gradle `assembleDebug`. The downloaded APK passed ZIP integrity checks and contains the stone-bridge bundle plus the locally bundled black-suit GLB. Real-device visual, touch, FPS and thermal QA remains required.
 
 ## 1.015
 - Integrated the existing locally bundled black-suit GLB into the active root `index.html` Android game; the previous articulated procedural runner remains visible as a safe fallback if model loading fails.
