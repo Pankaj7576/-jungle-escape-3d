@@ -3,7 +3,7 @@
 - Added FBX loading, model height/ground normalization, root-motion filtering, crossfaded action selection and automatic Roar-to-Run transition; the existing procedural guardian remains as a load-failure fallback.
 - Added an automated FBX smoke test that parses the bundled model, checks all five clips, validates normalized bounds and exercises the run/catch animator states.
 - Updated the title-screen description to identify the active stone temple bridge.
-- Verification: pending GitHub Actions syntax/tests, Vite production build, Capacitor sync, portrait configuration and Gradle Android debug APK. Real-device visual, animation, touch, FPS and thermal QA remains required.
+- Verification: GitHub Actions run 46601761301 passed syntax checks, all 26 regression tests (including parsing the bundled FBX and checking all five clips), Vite production build, Capacitor sync, portrait manifest configuration and Gradle `assembleDebug` (`BUILD SUCCESSFUL`). The downloaded APK passed ZIP integrity checks and contains the guardian FBX, black-suit hero GLB, game `index.html`, `AndroidManifest.xml` and `classes.dex`. Real-device installation, visual/animation/touch/FPS and thermal QA remains required.
 
 ## 1.016
 - Replaced the active Android runner's wood-plank deck and suspension ropes with a textured ancient-stone deck, carved parapets, instanced guard posts, inset details and stone turn platforms.
