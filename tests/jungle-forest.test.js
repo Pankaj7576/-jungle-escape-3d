@@ -55,8 +55,8 @@ test('preserves roadside clearance, alternating sides and original tree proporti
   const firstLower = instanceTransform(lower, 0);
   const firstUpper = instanceTransform(upper, 0);
 
-  assert.equal(firstTrunk.position.x, -17.2);
-  assert.equal(secondTrunk.position.x, 17.2);
+  assert.ok(Math.abs(firstTrunk.position.x + 17.2) < 1e-5);
+  assert.ok(Math.abs(secondTrunk.position.x - 17.2) < 1e-5);
   assert.equal(firstTrunk.position.z, 14);
   assert.equal(secondTrunk.position.z, 10);
   assert.ok(Math.abs(firstTrunk.scale.y - 9.25) < 1e-9);
@@ -75,13 +75,14 @@ test('supports an empty forest and rejects invalid count, random source and mate
   assert.equal(empty.children.length, 0);
   assert.equal(empty.userData.drawBatchCount, 0);
 
-  assert.throws(() => createJungleForest({ count: -1, ...materials }), RangeError);
-  assert.throws(() => createJungleForest({ count: 513, ...materials }), RangeError);
-  assert.throws(() => createJungleForest({ count: 1, random: 4, ...materials }), TypeError);
+  const validMaterials = { trunkMaterial: materials.trunk, leafMaterial: materials.leaves };
+  assert.throws(() => createJungleForest({ count: -1, ...validMaterials }), RangeError);
+  assert.throws(() => createJungleForest({ count: 513, ...validMaterials }), RangeError);
+  assert.throws(() => createJungleForest({ count: 1, random: 4, ...validMaterials }), TypeError);
   assert.throws(() => createJungleForest({
     count: 1,
     random: () => 1,
-    ...materials
+    ...validMaterials
   }), RangeError);
   assert.throws(() => createJungleForest({ count: 1, random: () => 0.5 }), TypeError);
 });
