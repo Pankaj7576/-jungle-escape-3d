@@ -2,7 +2,7 @@
 
 A mobile-first original 3D endless runner built with Three.js, Vite and Capacitor.
 
-**Current Android release: `1.017`** — see [`VERSION`](VERSION) and [`CHANGELOG.md`](CHANGELOG.md). Every accepted release has a permanent rollback snapshot branch named `versions/<version>`.
+**Current Android release: `1.018`** — see [`VERSION`](VERSION) and [`CHANGELOG.md`](CHANGELOG.md). Every accepted release has a permanent rollback snapshot branch named `versions/<version>`.
 
 ## Active Android game
 The Android build uses the root `index.html` entry point. It imports the locally installed Three.js package and the explicit pointer/keyboard input guard in `src/input-system.js`. The separate modular scene prototype in `src/main.js` is not the active entry point for the current APK.
