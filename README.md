@@ -13,6 +13,7 @@ The Android build uses the root `index.html` entry point. It imports the locally
 - Obstacles, coin collection, distance/best-score tracking and an original rigged dark-furred temple ape guardian with Idle/Run/Roar/Catch/Fall actions.
 - Portrait-first touch controls, keyboard testing and synthesized sound effects.
 - Layered low-poly canyon cliffs sit below and beyond the stone guardrails; the running deck remains unobstructed.
+- The 70-tree jungle backdrop is rendered with three shared `InstancedMesh` batches (trunks and two canopy layers), reducing tree draw calls from 210 to 3 while preserving the original roadside spacing.
 - Mobile renderer pixel ratio capped at 1.5 to limit GPU fill-rate on high-density displays.
 - Generated track, tree, coin and obstacle geometries are disposed when recycled or when a run restarts; shared materials remain cached for reuse.
 

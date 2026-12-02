@@ -230,6 +230,7 @@
     import { loadHeroModel, fitHeroModel, createHeroRig, updateHeroRig } from './src/hero-model.js';
     import { loadGuardianModel, prepareGuardianModel, createGuardianAnimator } from './src/guardian-model.js';
     import { createStoneBridgeSegment, createStoneBridgeJunction } from './src/bridge-visuals.js';
+    import { createJungleForest as createJungleForestInstances } from './src/jungle-forest.js';
 
     // ---------------- PROCEDURAL TEXTURES ----------------
     function createWoodTexture(baseHex, grainHex, plankLines = true) {
@@ -672,23 +673,12 @@
       worldGroup.add(canyon);
     }
 
-    function createJungleTree(xPos, zPos) {
-      const t = new THREE.Group();
-      const h = 6.5 + Math.random() * 5.5;
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.55, h, 8), trunkMat);
-      trunk.position.y = h * 0.5 - 5.5;
-      t.add(trunk);
-
-      const c1 = new THREE.Mesh(new THREE.ConeGeometry(2.5 + Math.random() * 1.0, 4.4, 8), leafMat);
-      c1.position.y = h - 4.2;
-      t.add(c1);
-
-      const c2 = new THREE.Mesh(new THREE.ConeGeometry(1.8 + Math.random() * 0.7, 3.6, 8), leafMat);
-      c2.position.y = h - 2.2;
-      t.add(c2);
-
-      t.position.set(xPos, 0, zPos);
-      worldGroup.add(t);
+    function createJungleForest() {
+      worldGroup.add(createJungleForestInstances({
+        count: 70,
+        trunkMaterial: trunkMat,
+        leafMaterial: leafMat
+      }));
     }
 
     const segments = [];
@@ -799,12 +789,7 @@
         addSegment(i < 4 ? 'bridge' : nextTrackKind());
       }
 
-      for (let i = 0; i < 70; i++) {
-        const side = i % 2 === 0 ? -1 : 1;
-        const dist = 8.2 + Math.random() * 18;
-        const zPos = 14 - i * 4.0;
-        createJungleTree(side * dist, zPos);
-      }
+      createJungleForest();
     }
 
     // ---------------- GAME STATE & CONTROLS ----------------
