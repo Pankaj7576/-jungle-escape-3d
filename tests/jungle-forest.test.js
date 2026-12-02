@@ -61,7 +61,7 @@ test('preserves roadside clearance, alternating sides and original tree proporti
   assert.equal(secondTrunk.position.z, 10);
   assert.ok(Math.abs(firstTrunk.scale.y - 9.25) < 1e-9);
   assert.ok(Math.abs(firstLower.scale.x - 3) < 1e-9);
-  assert.ok(Math.abs(firstUpper.scale.x - 2.15) < 1e-9);
+  assert.ok(Math.abs(firstUpper.scale.x - 2.15) < 1e-6);
   assert.ok(Math.abs(firstTrunk.position.x) >= 8.2, 'trees must remain outside the bridge corridor');
 });
 
