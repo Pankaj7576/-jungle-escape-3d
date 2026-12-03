@@ -83,3 +83,19 @@ test('held keyboard keys do not auto-repeat lane changes', () => {
   keyboard.emit('keydown', { ...key, repeat: true });
   assert.deepEqual(actions, ['right']);
 });
+
+test('idle time and cancelled pointer gestures never issue lane changes', () => {
+  const canvas = new FakeTarget();
+  const controls = new FakeTarget();
+  const keyboard = new FakeTarget();
+  const actions = [];
+  bindGameInput({ canvas, controlsRoot: controls, keyboardTarget: keyboard, action: name => actions.push(name) });
+
+  // No pointer or keyboard input: the runner must receive no movement command.
+  assert.deepEqual(actions, []);
+
+  // A gesture that is cancelled before pointerup must not change lanes.
+  canvas.emit('pointerdown', { pointerId: 19, button: 0, isPrimary: true, clientX: 220, clientY: 120 });
+  keyboard.emit('pointercancel', { pointerId: 19, clientX: 100, clientY: 120 });
+  assert.deepEqual(actions, []);
+});
