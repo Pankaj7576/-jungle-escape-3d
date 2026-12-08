@@ -64,10 +64,15 @@ export function bindGameInput({ canvas, controlsRoot, action, onPause, keyboardT
     if (activePointer && event.pointerId === activePointer.id) activePointer = null;
   };
 
+  // Android can suspend the WebView while a finger is down. Treat app/window
+  // focus loss as cancellation so a stale gesture can never affect a later run.
+  const onWindowBlur = () => { activePointer = null; };
+
   canvas.addEventListener('pointerdown', onPointerDown);
   canvas.addEventListener('lostpointercapture', onLostPointerCapture);
   keyboardTarget.addEventListener('pointerup', onPointerUp);
   keyboardTarget.addEventListener('pointercancel', onPointerCancel);
+  keyboardTarget.addEventListener('blur', onWindowBlur);
 
   const buttonCleanups = [];
   for (const button of controlsRoot.querySelectorAll('[data-action]')) {
@@ -108,6 +113,7 @@ export function bindGameInput({ canvas, controlsRoot, action, onPause, keyboardT
     canvas.removeEventListener('lostpointercapture', onLostPointerCapture);
     keyboardTarget.removeEventListener('pointerup', onPointerUp);
     keyboardTarget.removeEventListener('pointercancel', onPointerCancel);
+    keyboardTarget.removeEventListener('blur', onWindowBlur);
     keyboardTarget.removeEventListener('keydown', onKeyDown);
     for (const cleanup of buttonCleanups) cleanup();
     activePointer = null;
