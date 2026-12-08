@@ -1,3 +1,9 @@
+## 1.019
+- Hardened touch input against Android WebView/app focus loss: an in-progress pointer gesture is cancelled on window blur, preventing a stale finger-down gesture from being completed after returning to the game.
+- Added a regression test proving that a pointer-up after focus loss produces no lane action and that a fresh gesture still works normally.
+- No changes to track generation, bridge geometry, jump/slide physics, coins, obstacles, hero or guardian assets.
+- Android APK build and full regression suite are pending for this commit; real-device swipe verification remains required.
+
 ## 1.018
 - Replaced 70 individually-created roadside trees (210 separate meshes/draw calls) with three shared Three.js `InstancedMesh` batches for trunks and two canopy layers.
 - Preserved the original tree count, alternating roadside placement, canyon-root height, canopy proportions and clear 7.6-unit stone-bridge corridor; no lane, jump, slide, obstacle, coin or guardian behavior changed.
