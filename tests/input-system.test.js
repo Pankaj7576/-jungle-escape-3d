@@ -99,3 +99,20 @@ test('idle time and cancelled pointer gestures never issue lane changes', () => 
   keyboard.emit('pointercancel', { pointerId: 19, clientX: 100, clientY: 120 });
   assert.deepEqual(actions, []);
 });
+
+test('window blur cancels a stale swipe and allows the next fresh gesture', () => {
+  const canvas = new FakeTarget();
+  const controls = new FakeTarget();
+  const keyboard = new FakeTarget();
+  const actions = [];
+  bindGameInput({ canvas, controlsRoot: controls, keyboardTarget: keyboard, action: name => actions.push(name) });
+
+  canvas.emit('pointerdown', { pointerId: 31, button: 0, isPrimary: true, clientX: 220, clientY: 120 });
+  keyboard.emit('blur');
+  keyboard.emit('pointerup', { pointerId: 31, clientX: 100, clientY: 120 });
+  assert.deepEqual(actions, []);
+
+  canvas.emit('pointerdown', { pointerId: 32, button: 0, isPrimary: true, clientX: 220, clientY: 120 });
+  keyboard.emit('pointerup', { pointerId: 32, clientX: 160, clientY: 120 });
+  assert.deepEqual(actions, ['left']);
+});
