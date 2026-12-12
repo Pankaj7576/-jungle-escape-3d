@@ -116,3 +116,32 @@ test('window blur cancels a stale swipe and allows the next fresh gesture', () =
   keyboard.emit('pointerup', { pointerId: 32, clientX: 160, clientY: 120 });
   assert.deepEqual(actions, ['left']);
 });
+
+
+test('document becoming hidden cancels an active swipe and accepts a fresh one', () => {
+  const canvas = new FakeTarget();
+  const controls = new FakeTarget();
+  const keyboard = new FakeTarget();
+  const doc = new FakeTarget();
+  doc.visibilityState = 'visible';
+  const actions = [];
+  bindGameInput({
+    canvas,
+    controlsRoot: controls,
+    keyboardTarget: keyboard,
+    documentTarget: doc,
+    action: name => actions.push(name)
+  });
+
+  canvas.emit('pointerdown', { pointerId: 41, button: 0, isPrimary: true, clientX: 220, clientY: 120 });
+  doc.visibilityState = 'hidden';
+  doc.emit('visibilitychange');
+  keyboard.emit('pointerup', { pointerId: 41, clientX: 100, clientY: 120 });
+  assert.deepEqual(actions, []);
+
+  doc.visibilityState = 'visible';
+  doc.emit('visibilitychange');
+  canvas.emit('pointerdown', { pointerId: 42, button: 0, isPrimary: true, clientX: 220, clientY: 120 });
+  keyboard.emit('pointerup', { pointerId: 42, clientX: 160, clientY: 120 });
+  assert.deepEqual(actions, ['left']);
+});
