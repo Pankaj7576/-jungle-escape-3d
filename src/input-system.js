@@ -23,7 +23,7 @@ export function classifySwipe(startX, startY, endX, endY) {
  * A lane change can only come from one completed horizontal swipe,
  * one control-button press, or one non-repeating keyboard press.
  */
-export function bindGameInput({ canvas, controlsRoot, action, onPause, keyboardTarget = window }) {
+export function bindGameInput({ canvas, controlsRoot, action, onPause, keyboardTarget = window, documentTarget = globalThis.document }) {
   if (!canvas || !controlsRoot || typeof action !== 'function') {
     throw new TypeError('canvas, controlsRoot and action are required');
   }
@@ -67,12 +67,16 @@ export function bindGameInput({ canvas, controlsRoot, action, onPause, keyboardT
   // Android can suspend the WebView while a finger is down. Treat app/window
   // focus loss as cancellation so a stale gesture can never affect a later run.
   const onWindowBlur = () => { activePointer = null; };
+  const onVisibilityChange = () => {
+    if (documentTarget?.visibilityState === 'hidden') activePointer = null;
+  };
 
   canvas.addEventListener('pointerdown', onPointerDown);
   canvas.addEventListener('lostpointercapture', onLostPointerCapture);
   keyboardTarget.addEventListener('pointerup', onPointerUp);
   keyboardTarget.addEventListener('pointercancel', onPointerCancel);
   keyboardTarget.addEventListener('blur', onWindowBlur);
+  documentTarget?.addEventListener('visibilitychange', onVisibilityChange);
 
   const buttonCleanups = [];
   for (const button of controlsRoot.querySelectorAll('[data-action]')) {
@@ -114,6 +118,7 @@ export function bindGameInput({ canvas, controlsRoot, action, onPause, keyboardT
     keyboardTarget.removeEventListener('pointerup', onPointerUp);
     keyboardTarget.removeEventListener('pointercancel', onPointerCancel);
     keyboardTarget.removeEventListener('blur', onWindowBlur);
+    documentTarget?.removeEventListener('visibilitychange', onVisibilityChange);
     keyboardTarget.removeEventListener('keydown', onKeyDown);
     for (const cleanup of buttonCleanups) cleanup();
     activePointer = null;
