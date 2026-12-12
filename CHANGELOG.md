@@ -1,3 +1,9 @@
+## 1.020
+- Hardened Android WebView touch lifecycle handling: an active swipe is cancelled when the document becomes hidden, covering app backgrounding even when a window blur event is not delivered.
+- Added a regression test proving a hidden-document pointer-up cannot change lanes and a fresh visible-state swipe still works.
+- No track, bridge, character, obstacle, coin, jump/slide or guardian-chase behavior changed.
+- Android build and regression suite are pending for this commit; real-device lifecycle and touch verification remains required.
+
 ## 1.019
 - Hardened touch input against Android WebView/app focus loss: an in-progress pointer gesture is cancelled on window blur, preventing a stale finger-down gesture from being completed after returning to the game.
 - Added a regression test proving that a pointer-up after focus loss produces no lane action and that a fresh gesture still works normally.
