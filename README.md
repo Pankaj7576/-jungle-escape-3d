@@ -2,10 +2,10 @@
 
 A mobile-first original 3D endless runner built with Three.js, Vite and Capacitor.
 
-**Current Android release: `1.018`** — see [`VERSION`](VERSION) and [`CHANGELOG.md`](CHANGELOG.md). Every accepted release has a permanent rollback snapshot branch named `versions/<version>`.
+**Current Android release: `1.020`** — see [`VERSION`](VERSION) and [`CHANGELOG.md`](CHANGELOG.md). Every accepted release has a permanent rollback snapshot branch named `versions/<version>`.
 
 ## Active Android game
-The Android build uses the root `index.html` entry point. It imports the locally installed Three.js package and the explicit pointer/keyboard input guard in `src/input-system.js`. The separate modular scene prototype in `src/main.js` is not the active entry point for the current APK.
+The Android build uses the root `index.html` entry point. It imports the locally installed Three.js package and the explicit pointer/keyboard input guard in `src/input-system.js`. It cancels incomplete gestures on pointer cancellation, window blur and document visibility loss, preventing stale touches from changing lanes after Android app switching. The separate modular scene prototype in `src/main.js` is not the active entry point for the current APK.
 
 - Procedural ancient stone bridge sections with textured slab decks, carved parapets, guard posts, 90-degree junctions and open jump gaps; a two-bridge recovery stretch remains between gaps.
 - Locally bundled black-suit GLB adventurer with procedural arm/leg motion and the articulated procedural runner as a load-failure fallback.
@@ -17,7 +17,7 @@ The Android build uses the root `index.html` entry point. It imports the locally
 - Mobile renderer pixel ratio capped at 1.5 to limit GPU fill-rate on high-density displays.
 - Generated track, tree, coin and obstacle geometries are disposed when recycled or when a run restarts; shared materials remain cached for reuse.
 
-The active Android game uses the bundled black-suit GLB adventurer with procedural limb-pivot animation and the original rigged temple-ape FBX with five authored guardian actions. The procedural guardian remains as a load-failure fallback. The hero GLB has no embedded animation clips, so its run/jump/slide motion is generated at runtime. Detailed stone-temple art, real-device FPS/thermal profiling and gameplay QA remain future work; this is not yet an AAA-finished game.
+The active Android game uses the bundled black-suit GLB adventurer with procedural limb-pivot animation and the original rigged temple-ape FBX with five authored guardian actions. The procedural guardian remains as a load-failure fallback. The hero GLB has no embedded animation clips, so its run/jump/slide motion is generated at runtime. Detailed stone-temple art, real-device FPS/thermal profiling and gameplay QA remain future work; this is not yet an AAA-finished game. Android lifecycle input regression coverage is included in v1.020, but real-device touch verification is still required.
 
 ## Run locally
 `npm install` then `npm run dev`.
