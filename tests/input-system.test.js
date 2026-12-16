@@ -145,3 +145,31 @@ test('document becoming hidden cancels an active swipe and accepts a fresh one',
   keyboard.emit('pointerup', { pointerId: 42, clientX: 160, clientY: 120 });
   assert.deepEqual(actions, ['left']);
 });
+
+
+test('input teardown removes lifecycle listeners and prevents later actions', () => {
+  const canvas = new FakeTarget();
+  const controls = new FakeTarget();
+  const keyboard = new FakeTarget();
+  const doc = new FakeTarget();
+  doc.visibilityState = 'visible';
+  const actions = [];
+  const cleanup = bindGameInput({
+    canvas,
+    controlsRoot: controls,
+    keyboardTarget: keyboard,
+    documentTarget: doc,
+    action: name => actions.push(name)
+  });
+
+  assert.equal((keyboard.listeners.get('blur') || []).length, 1);
+  assert.equal((doc.listeners.get('visibilitychange') || []).length, 1);
+  cleanup();
+  assert.equal((keyboard.listeners.get('blur') || []).length, 0);
+  assert.equal((doc.listeners.get('visibilitychange') || []).length, 0);
+
+  canvas.emit('pointerdown', { pointerId: 51, button: 0, isPrimary: true, clientX: 220, clientY: 120 });
+  keyboard.emit('pointerup', { pointerId: 51, clientX: 100, clientY: 120 });
+  keyboard.emit('keydown', { code: 'ArrowRight', repeat: false, target: { tagName: 'BODY' } });
+  assert.deepEqual(actions, []);
+});
