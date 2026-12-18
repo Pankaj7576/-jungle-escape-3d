@@ -1,3 +1,11 @@
+# Changelog
+
+## 1.021
+- Added a distant, layered mountain silhouette beyond the existing playable canyon cliffs to improve Himalayan valley depth.
+- Reused a small shared low-poly geometry/material set and disabled mountain shadows to limit Android rendering cost.
+- Preserved the active runner, bridge, jungle, obstacles, coins, jump/slide, guardian chase and input behavior.
+- Android build and automated test verification are pending for this commit; real-device visual/FPS checks remain required.
+
 ## 1.020
 - Hardened Android WebView touch lifecycle handling: an active swipe is cancelled when the document becomes hidden, covering app backgrounding even when a window blur event is not delivered.
 - Added a regression test proving a hidden-document pointer-up cannot change lanes and a fresh visible-state swipe still works.
