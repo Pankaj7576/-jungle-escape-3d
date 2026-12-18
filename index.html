@@ -642,6 +642,26 @@
       const cliffGeometry = new THREE.DodecahedronGeometry(1, 1);
       const ridgeGeometry = new THREE.ConeGeometry(1, 1, 7);
 
+      // Distant mountain silhouettes add depth beyond the playable canyon walls.
+      // Shared geometry/material and disabled shadows keep the extra scenery inexpensive on Android.
+      const distantPeakGeometry = new THREE.ConeGeometry(1, 1, 7);
+      const distantPeakMaterials = [
+        new THREE.MeshStandardMaterial({ color: 0x405451, roughness: 1, flatShading: true }),
+        new THREE.MeshStandardMaterial({ color: 0x52645d, roughness: 1, flatShading: true })
+      ];
+
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 4; i++) {
+          const peak = new THREE.Mesh(distantPeakGeometry, distantPeakMaterials[i % distantPeakMaterials.length]);
+          peak.position.set(side * (38 + i * 5), 8 + (i % 2) * 2, 8 - i * 58);
+          peak.scale.set(17 + (i % 2) * 4, 30 + (i % 3) * 5, 25 + (i % 2) * 5);
+          peak.rotation.z = side * (0.08 + i * 0.025);
+          peak.castShadow = false;
+          peak.receiveShadow = false;
+          canyon.add(peak);
+        }
+      }
+
       for (const side of [-1, 1]) {
         for (let i = 0; i < 4; i++) {
           const cliff = new THREE.Mesh(cliffGeometry, canyonRockMat);
