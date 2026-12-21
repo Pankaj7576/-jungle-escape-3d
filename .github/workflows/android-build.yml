@@ -77,10 +77,10 @@ jobs:
           if not manifest.is_file():
               raise SystemExit(f"Android manifest missing: {manifest}")
           content = manifest.read_text()
-          pattern = re.compile(r'(<activity\b(?=[^>]*\bandroid:name="[^"]*MainActivity")[^>]*)(>)')
+          pattern = re.compile(r'(<activity\\b(?=[^>]*\\bandroid:name="[^"]*MainActivity")[^>]*)(>)')
           def lock_portrait(match):
               tag = match.group(1)
-              if re.search(r'\bandroid:screenOrientation=', tag):
+              if re.search(r'\\bandroid:screenOrientation=', tag):
                   return match.group(0)
               return tag + ' android:screenOrientation="portrait"' + match.group(2)
           updated, count = pattern.subn(lock_portrait, content, count=1)
@@ -96,10 +96,19 @@ jobs:
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
 
-      - name: Upload debug APK
+      - name: Generate APK SHA-256 checksum
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          sha256sum "$APK" > "$APK.sha256"
+          cat "$APK.sha256"
+
+      - name: Upload debug APK and checksum
         uses: actions/upload-artifact@v4
         with:
           name: jungle-escape-3d-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/debug/app-debug.apk.sha256
           if-no-files-found: error
           retention-days: 14
