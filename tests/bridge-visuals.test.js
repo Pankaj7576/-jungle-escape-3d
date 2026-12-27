@@ -18,6 +18,7 @@ test('solid stone bridge section has a deck and carved side guardrails', () => {
   const section = createStoneBridgeSegment({ materials: materials() });
   assert.equal(section.userData.kind, 'stone-bridge');
   assert.ok(section.children.some(child => child.userData.role === 'deck'));
+  assert.equal(section.children.find(child => child.userData.role === 'deck-joints').count, 2);
   assert.equal(section.children.filter(child => child.userData.role === 'parapet').length, 2);
   assert.equal(section.children.find(child => child.userData.role === 'guard-posts').count, 4);
   assert.equal(section.children.find(child => child.userData.role === 'carved-insets').count, 4);
