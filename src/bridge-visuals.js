@@ -61,6 +61,18 @@ export function createStoneBridgeSegment({
       [0, -0.21, 0],
       'deck'
     );
+
+    // Fine transverse joints make the running surface read as fitted stone slabs.
+    // Keep them in one instanced draw call and omit them on open gap sections.
+    const deckJointPositions = [-segmentLength / 4, segmentLength / 4]
+      .map(z => [0, 0.006, z]);
+    addInstances(
+      group,
+      new THREE.BoxGeometry(bridgeWidth - 0.78, 0.018, 0.045),
+      materials.joint,
+      deckJointPositions,
+      'deck-joints'
+    );
   }
 
   const postPositions = [];
