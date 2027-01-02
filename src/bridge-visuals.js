@@ -129,10 +129,25 @@ export function createStoneBridgeJunction({
     [-half, 0.76, -half], [half, 0.76, -half],
     [-half, 0.76, half], [half, 0.76, half]
   ];
+
+  // Low plinths anchor the four corner pillars without narrowing the runner path.
+  addInstances(group, new THREE.BoxGeometry(0.82, 0.26, 0.82),
+    materials.cap, corners.map(([x, , z]) => [x, 0.13, z]), 'gateway-pillar-bases');
   addInstances(group, new THREE.CylinderGeometry(0.24, 0.30, 1.5, 8),
     materials.trim, corners, 'junction-pillars');
   addInstances(group, new THREE.BoxGeometry(0.70, 0.16, 0.70),
-    materials.cap, corners.map(([x, y, z]) => [x, 1.55, z]), 'junction-pillar-caps');
+    materials.cap, corners.map(([x, , z]) => [x, 1.55, z]), 'junction-pillar-caps');
+
+  // The lintel's lower edge is above 3.7 units, safely clear of the 2.02-unit runner.
+  // The stepped crown and keystone add a restrained temple-gateway silhouette.
+  const lintelHeight = 0.56;
+  const lintelY = 4.05;
+  addMesh(group, new THREE.BoxGeometry(size + 0.34, lintelHeight, 0.72),
+    materials.trim, [0, lintelY, 0], 'temple-gateway-lintel');
+  addMesh(group, new THREE.BoxGeometry(size + 0.62, 0.20, 0.92),
+    materials.cap, [0, lintelY + lintelHeight * 0.5 + 0.10, 0], 'temple-gateway-crown');
+  addMesh(group, new THREE.BoxGeometry(1.05, 0.24, 0.80),
+    materials.cap, [0, lintelY + lintelHeight * 0.5 + 0.10 + 0.10 + 0.12, 0], 'temple-gateway-keystone');
 
   addMesh(group, new THREE.BoxGeometry(size - 1.2, 0.035, 0.055),
     materials.joint, [0, 0.01, -half], 'junction-inlay');
