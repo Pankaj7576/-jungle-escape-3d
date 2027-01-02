@@ -147,7 +147,7 @@ export function createStoneBridgeJunction({
   addMesh(group, new THREE.BoxGeometry(size + 0.62, 0.20, 0.92),
     materials.cap, [0, lintelY + lintelHeight * 0.5 + 0.10, 0], 'temple-gateway-crown');
   addMesh(group, new THREE.BoxGeometry(1.05, 0.24, 0.80),
-    materials.cap, [0, lintelY + 0.38, 0], 'temple-gateway-keystone');
+    materials.cap, [0, lintelY + lintelHeight * 0.5 + 0.10 + 0.12, 0], 'temple-gateway-keystone');
 
   addMesh(group, new THREE.BoxGeometry(size - 1.2, 0.035, 0.055),
     materials.joint, [0, 0.01, -half], 'junction-inlay');
