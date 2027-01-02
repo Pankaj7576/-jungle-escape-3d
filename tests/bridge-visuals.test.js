@@ -47,6 +47,7 @@ test('temple gateway has four anchored bases and a high-clearance stepped lintel
   const junction = createStoneBridgeJunction({ dir: 'left', materials: materials() });
   const lintel = junction.children.find(child => child.userData.role === 'temple-gateway-lintel');
   const crown = junction.children.find(child => child.userData.role === 'temple-gateway-crown');
+  const keystone = junction.children.find(child => child.userData.role === 'temple-gateway-keystone');
   const bases = junction.children.find(child => child.userData.role === 'gateway-pillar-bases');
 
   assert.ok(lintel);
@@ -55,4 +56,7 @@ test('temple gateway has four anchored bases and a high-clearance stepped lintel
   assert.ok(lintel.position.y - lintel.geometry.parameters.height / 2 > 3.7);
   assert.ok(lintel.geometry.parameters.width > 9);
   assert.ok(crown.position.y > lintel.position.y);
+  assert.ok(keystone.position.y > crown.position.y);
+  assert.ok(keystone.position.y - keystone.geometry.parameters.height / 2 >=
+    crown.position.y + crown.geometry.parameters.height / 2 - 1e-6);
 });
